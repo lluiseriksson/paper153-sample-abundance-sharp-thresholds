@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.7.15)  28 NOV 2026 05:52
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.7.15)  28 NOV 2026 06:11
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -536,32 +536,34 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 
 {C:/Users/lluis/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}] [2]
 [3] [4]
-<figures/fig1_subthreshold_bootstrap_scaling.png, id=123, 767.0256pt x 304.4976
+<figures/fig1_subthreshold_bootstrap_scaling.png, id=122, 767.0256pt x 304.4976
 pt>
 File: figures/fig1_subthreshold_bootstrap_scaling.png Graphic file (type png)
 <use figures/fig1_subthreshold_bootstrap_scaling.png>
 Package pdftex.def Info: figures/fig1_subthreshold_bootstrap_scaling.png  used 
 on input line 134.
 (pdftex.def)             Requested size: 443.9066pt x 176.22774pt.
- [5 <./figures/fig1_subthreshold_bootstrap_scaling.png>] [6]
-<figures/fig2_finite_degree_fuss_catalan_gaps.png, id=156, 767.0256pt x 304.497
+ [5 <./figures/fig1_subthreshold_bootstrap_scaling.png>] [6] [7]
+<figures/fig2_finite_degree_fuss_catalan_gaps.png, id=163, 767.0256pt x 304.497
 6pt>
 File: figures/fig2_finite_degree_fuss_catalan_gaps.png Graphic file (type png)
 <use figures/fig2_finite_degree_fuss_catalan_gaps.png>
 Package pdftex.def Info: figures/fig2_finite_degree_fuss_catalan_gaps.png  used
- on input line 191.
+ on input line 200.
 (pdftex.def)             Requested size: 443.9066pt x 176.22774pt.
- [7 <./figures/fig2_finite_degree_fuss_catalan_gaps.png>] [8]
-<figures/fig3_gate_collapse_and_reciprocity_witness.png, id=181, 767.0256pt x 3
+
+[8 <./figures/fig2_finite_degree_fuss_catalan_gaps.png>] [9]
+<figures/fig3_gate_collapse_and_reciprocity_witness.png, id=187, 767.0256pt x 3
 04.4976pt>
 File: figures/fig3_gate_collapse_and_reciprocity_witness.png Graphic file (type
  png)
 <use figures/fig3_gate_collapse_and_reciprocity_witness.png>
 Package pdftex.def Info: figures/fig3_gate_collapse_and_reciprocity_witness.png
-  used on input line 229.
+  used on input line 243.
 (pdftex.def)             Requested size: 443.9066pt x 176.22774pt.
- [9 <./figures/fig3_gate_collapse_and_reciprocity_witness.png>] [10] [11] (main
-.bbl) [12] (main.aux)
+ [10 <./figures/fig3_gate_collapse_and_reciprocity_witness.png>] [11] [12] (mai
+n.bbl) [13]
+(main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
@@ -570,13 +572,13 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 71D106062D884F99F2FC34C1F122AE2E;2576.
  ) 
 Here is how much of TeX's memory you used:
- 13911 strings out of 467871
- 217724 string characters out of 5418376
- 700036 words of memory out of 5000000
+ 13904 strings out of 467871
+ 217667 string characters out of 5418376
+ 699043 words of memory out of 5000000
  42304 multiletter control sequences out of 15000+600000
- 650359 words of font info for 222 fonts, out of 8000000 for 9000
+ 650146 words of font info for 218 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,15n,79p,2064b,715s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,15n,79p,2217b,742s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\lluis\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm
 0600.pk> <C:\Users\lluis\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
 0\tcrm0800.pk><C:/Users/lluis/AppData/Local/Programs/MiKTeX/fonts/type1/public/
@@ -612,9 +614,9 @@ sers/lluis/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/ms
 am10.pfb><C:/Users/lluis/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfo
 nts/symbols/msbm10.pfb><C:/Users/lluis/AppData/Local/Programs/MiKTeX/fonts/type
 1/public/amsfonts/symbols/msbm7.pfb>
-Output written on main.pdf (12 pages, 1283986 bytes).
+Output written on main.pdf (13 pages, 1297249 bytes).
 PDF statistics:
- 363 PDF objects out of 1000 (max. 8388607)
- 59 named destinations out of 1000 (max. 500000)
+ 372 PDF objects out of 1000 (max. 8388607)
+ 60 named destinations out of 1000 (max. 500000)
  46664 words of extra memory for PDF output out of 51595 (max. 10000000)
 

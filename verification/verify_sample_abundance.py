@@ -712,9 +712,9 @@ def cert_09_center_invariant_pilot_and_hoeffding() -> dict[str, object]:
                 algebra_checks += 1
 
     # Finite Hoeffding exponents h * eps_n^2 / 2 for +/-1 variables (range 2)
-    # at n = 2^32 (greedy pilot) and n = 2^52, 2^60 (polynomial pilot)
+    # at n = 2^110 and 2^120 (independent polynomial pilot)
     hoeffding_rows = []
-    for log2_n in (52, 60):
+    for log2_n in (110, 120):
         n = 1 << log2_n
         # floor(n^(1/4)) exact integer fourth root
         n_root4 = 1 << (log2_n // 4)
@@ -724,7 +724,7 @@ def cert_09_center_invariant_pilot_and_hoeffding() -> dict[str, object]:
         eps_n = Fraction(1, 1 << (log2_n // 10))
         exponent = (h * (eps_n ** 2)) / 2
         assert h == n_root4
-        assert exponent >= 4
+        assert exponent >= 16
         hoeffding_rows.append({
             "log2_n": log2_n,
             "n_power2": f"2^{log2_n}",
@@ -832,8 +832,8 @@ def cert_11_order_k_rank_checked_coupling() -> dict[str, object]:
 
 
 def cert_12_exponential_gate_collapse_benchmark() -> dict[str, object]:
-    """C12: Theorem 3(3) marginal query-reduction gate and complete non-degenerate
-    finite-sample execution gate vs Ref. [1] Prop. 37 under L = (mu^2 * d)^{1/(k-2)}.
+    """C12: Theorem 3(3) marginal query-reduction gate and conservative LCB complete
+    non-degenerate finite-sample execution gates vs Ref. [1] Prop. 37 under L = (mu^2 * d)^{1/(k-2)}.
     """
     k = 3
     c = Fraction(5, 2)
@@ -858,79 +858,91 @@ def cert_12_exponential_gate_collapse_benchmark() -> dict[str, object]:
     marginal_ratio = ref_log_n_gate / marginal_log_n_gate
     assert marginal_ratio == Fraction(34848, 125)
 
-    # Exact rational lower bracket for ln(2) = 2 * sum_{j>=0} (1/(2j+1)) * (1/3)^{2j+1}
+    # Exact rational bracket for ln(2) = 2 * sum_{j>=0} (1/(2j+1)) * (1/3)^{2j+1}
     ln2_lo = Fraction(0)
     for j in range(15):
         ln2_lo += Fraction(1, (2 * j + 1) * (3 ** (2 * j + 1)))
     ln2_lo *= 2
-    assert Fraction(693147, 1000000) < ln2_lo < Fraction(693148, 1000000)
+    ln2_hi = ln2_lo + Fraction(1, 10 ** 14)
+    assert Fraction(693147, 1000000) < ln2_lo < ln2_hi < Fraction(693148, 1000000)
 
-    # Sharp finite-degree converse coefficient at (33/50, 4/5)
+    # Leading two-term finite-degree truncation coefficient at (33/50, 4/5)
     c1 = 1 + (1 - rho * rho) * (1 - mu * mu)
     c2 = 1 + (1 - mu * mu) ** 2
-    c_sharp = c1 * b3 * Fraction(1, 4) + c2 * Fraction(3, 2) * Fraction(1, 16)
+    h3_sharp_1 = c1 * b3 * Fraction(1, 4) + c2 * Fraction(3, 2) * Fraction(1, 16)
     e_lb = Fraction(2718, 1000)
+    r_ub = Fraction(8007, 10000)
 
-    # (ii-a) Complete non-degenerate gate for polynomial pilot (n = 2^52):
-    # h = 2^13 = 8192, eps_n = 1/32
-    n_poly = 1 << 52
-    h_poly = 1 << 13
-    eps_poly = Fraction(1, 32)
-    assert eps_poly < rho / 4
-    mu_lb_poly = (mu * (rho ** 3) - eps_poly) / ((rho * rho + eps_poly) * (rho + eps_poly))
-    assert mu_lb_poly > 0
-    hoef_exp_poly = (h_poly * (eps_poly ** 2)) / 2
-    assert hoef_exp_poly == Fraction(4)
-    hoef_ub_poly = Fraction(4) / (e_lb ** 4)
-    assert hoef_ub_poly < Fraction(1, 10)
-    disj_ub_poly = Fraction(3 * (h_poly ** 2), n_poly)
-    assert disj_ub_poly < Fraction(1, 10)
-    ln_n_poly_lo = 52 * ln2_lo
-    l_poly_lo = (mu ** 2) * c * ln_n_poly_lo
-    h_sharp_poly_ub = b3 + c_sharp / l_poly_lo
-    assert h_sharp_poly_ub < b3 + eps
-    p_poly_ub = (b3 + eps) / (3 * (rho ** 2) * l_poly_lo)
-    assert p_poly_ub < Fraction(1, 50)
-
-    # (ii-b) Complete non-degenerate gate for greedy vertex-disjoint pilot (n = 2^32):
-    # h_gr = floor(n / (16 * k * ceil(ln n)^2)), eps_n = 1/64
-    n_gr = 1 << 32
-    ln_n_gr_lo = 32 * ln2_lo
-    ln_n_gr_ceil = 23  # 32 * ln 2 ~ 22.18 < 23
-    assert ln_n_gr_lo < ln_n_gr_ceil
+    # (ii-a) Conservative LCB complete gate for greedy vertex-disjoint pilot at n = 2^41:
+    # h_gr = floor(n / (16 * k * ceil(ln n)^2)), eps_gr = 2^{-ceil(log2(64 * ln n))} = 1/2048
+    n_gr = 1 << 41
+    ln_n_gr_lo = 41 * ln2_lo
+    ln_n_gr_hi = 41 * ln2_hi
+    ln_n_gr_ceil = 29
+    assert ln_n_gr_lo < ln_n_gr_hi < ln_n_gr_ceil
     h_gr = n_gr // (16 * k * (ln_n_gr_ceil ** 2))
-    eps_gr = Fraction(1, 64)
-    assert eps_gr < rho / 4
-    mu_lb_gr = (mu * (rho ** 3) - eps_gr) / ((rho * rho + eps_gr) * (rho + eps_gr))
-    assert mu_lb_gr > 0
-    hoef_exp_gr = (h_gr * (eps_gr ** 2)) / 2
-    assert hoef_exp_gr > 20
-    hoef_ub_gr = Fraction(4) / (e_lb ** 20)
-    assert hoef_ub_gr < Fraction(1, 10 ** 7)
+    assert h_gr == 54474416
+    eps_gr = Fraction(1, 2048)
+    rho_lb2_gr = rho * rho - 2 * eps_gr
+    rho_ub2_gr = rho * rho + 2 * eps_gr
+    assert r_ub * r_ub >= rho_ub2_gr
+    mu_lb_gr = (mu * (rho ** 3) - 2 * eps_gr) / (rho_ub2_gr * r_ub)
+    assert rho_lb2_gr > 0 and mu_lb_gr > 0
+    # Conservative LCB ensures actual Stage-2 scaled budget >= B_3 + eps/2 = 0.765 ALWAYS on Hoeffding event,
+    # while upper ratio keeps total (pilot + Stage-2) scaled budget <= B_3 + eps = 0.78!
+    ratio_gr = (rho * rho * mu * mu) / (rho_lb2_gr * (mu_lb_gr ** 2))
+    assert ratio_gr <= (b3 + eps) / (b3 + eps / 2)
     l_gr_lo = (mu ** 2) * c * ln_n_gr_lo
-    h_sharp_gr_ub = b3 + c_sharp / l_gr_lo
-    assert h_sharp_gr_ub < b3 + eps
-    p_gr_ub = (b3 + eps) / (3 * (rho ** 2) * l_gr_lo)
-    assert p_gr_ub < Fraction(1, 50)
+    l_gr_hi = (mu ** 2) * c * ln_n_gr_hi
+    pilot_extra_gr = 6 * h_gr * (rho ** 2) * l_gr_hi / n_gr
+    eff_max_gr = (b3 + eps / 2) * ratio_gr + pilot_extra_gr
+    assert eff_max_gr <= b3 + eps
+    hoef_exp_gr = (h_gr * (eps_gr ** 2)) / 2
+    assert hoef_exp_gr > 6
+    assert Fraction(4) / (e_lb ** 6) < Fraction(1, 100)
+    # Leading two-term truncation B_3 + H_3^{sharp,(1)} / L < B_3 + eps/2
+    assert b3 + h3_sharp_1 / l_gr_lo < b3 + eps / 2
+
+    # (ii-b) Conservative LCB complete gate for independent random pilot at n = 2^110:
+    # h_ind = 2^27 = 134,217,728, eps_ind = 2^{-11} = 1/2048
+    n_ind = 1 << 110
+    h_ind = 1 << 27
+    eps_ind = Fraction(1, 2048)
+    ln_n_ind_lo = 110 * ln2_lo
+    ln_n_ind_hi = 110 * ln2_hi
+    rho_lb2_ind = rho * rho - 2 * eps_ind
+    rho_ub2_ind = rho * rho + 2 * eps_ind
+    mu_lb_ind = (mu * (rho ** 3) - 2 * eps_ind) / (rho_ub2_ind * r_ub)
+    ratio_ind = (rho * rho * mu * mu) / (rho_lb2_ind * (mu_lb_ind ** 2))
+    l_ind_lo = (mu ** 2) * c * ln_n_ind_lo
+    l_ind_hi = (mu ** 2) * c * ln_n_ind_hi
+    pilot_extra_ind = 6 * h_ind * (rho ** 2) * l_ind_hi / n_ind
+    eff_max_ind = (b3 + eps / 2) * ratio_ind + pilot_extra_ind
+    assert eff_max_ind <= b3 + eps
+    hoef_exp_ind = (h_ind * (eps_ind ** 2)) / 2
+    assert hoef_exp_ind == Fraction(16)
+    disj_ub_ind = Fraction(3 * (h_ind ** 2), n_ind)
+    assert disj_ub_ind < Fraction(1, 10 ** 16)
+    assert b3 + h3_sharp_1 / l_ind_lo < b3 + eps / 2
 
     return canonical_cert(
         "C12",
-        "Theorem 3(3) marginal and complete non-degenerate finite execution gates",
+        "Theorem 3(3) marginal and conservative LCB complete finite execution gates",
         {
             "mu_rho": fstr(prod_bias),
             "K_decl": k_decl,
             "ref_log_n_gate": fstr(ref_log_n_gate),
             "marginal_log_n_gate": fstr(marginal_log_n_gate),
             "marginal_reduction_ratio": fstr(marginal_ratio),
-            "poly_pilot_log2_n": 52,
-            "poly_pilot_h": h_poly,
-            "poly_pilot_eps_n": fstr(eps_poly),
-            "poly_pilot_hoef_exp": fstr(hoef_exp_poly),
-            "poly_pilot_disj_ub": fstr(disj_ub_poly),
-            "greedy_pilot_log2_n": 32,
+            "greedy_pilot_log2_n": 41,
             "greedy_pilot_h": h_gr,
             "greedy_pilot_eps_n": fstr(eps_gr),
-            "greedy_pilot_hoef_exp_gt_20": True,
+            "greedy_pilot_hoef_exp_gt_6": True,
+            "indep_pilot_log2_n": 110,
+            "indep_pilot_h": h_ind,
+            "indep_pilot_eps_n": fstr(eps_ind),
+            "indep_pilot_hoef_exp": fstr(hoef_exp_ind),
+            "indep_pilot_disj_ub_lt_1e_16": True,
         },
     )
 
