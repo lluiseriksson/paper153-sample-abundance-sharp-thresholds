@@ -1,0 +1,30 @@
+\begin{thebibliography}{1}
+
+\bibitem{soltanalian2026sample}
+Mojtaba Soltanalian.
+\newblock From {NP}-hardness to exact tractability through sample abundance.
+\newblock arXiv:2611.34734v1, 2026.
+\newblock Preprint, November 2026.
+
+\bibitem{joagdev1983negative}
+Kumar Joag-Dev and Frank Proschan.
+\newblock Negative association of random variables with applications.
+\newblock {\em The Annals of Statistics}, 11(1):286--295, 1983.
+
+\bibitem{mezard2009information}
+Marc M{\'e}zard and Andrea Montanari.
+\newblock {\em Information, Physics, and Computation}.
+\newblock Oxford University Press, Oxford, 2009.
+
+\bibitem{graham1994concrete}
+Ronald~L. Graham, Donald~E. Knuth, and Oren Patashnik.
+\newblock {\em Concrete Mathematics: A Foundation for Computer Science}.
+\newblock Addison-Wesley, Reading, MA, 2nd edition, 1994.
+
+\bibitem{hoeffding1963probability}
+Wassily Hoeffding.
+\newblock Probability inequalities for sums of bounded random variables.
+\newblock {\em Journal of the American Statistical Association},
+  58(301):13--30, 1963.
+
+\end{thebibliography}
