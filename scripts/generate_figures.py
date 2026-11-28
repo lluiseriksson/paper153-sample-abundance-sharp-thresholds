@@ -188,24 +188,30 @@ def make_fig3() -> None:
     c = 2.5
     eps = 0.03
     ref_gate = [math.ceil(5.0 / ((mu * r) ** 4)) / (c / 4.0) for r in rho_vals]
-    sharp_gate = [(0.75 + eps) / (3.0 * (r ** 2) * (mu ** 2) * c) for r in rho_vals]
+    marginal_gate = [(0.75 + eps) / (3.0 * (r ** 2) * (mu ** 2) * c) for r in rho_vals]
 
     ax1.semilogy(rho_vals, ref_gate, color="#991B1B", linewidth=2.2, label=r"Ref. [1] Prop. 37 gate $\log n_{\min}$")
-    ax1.semilogy(rho_vals, sharp_gate, color="#0B5394", linewidth=2.2, label=r"Theorem 3(3) gate $\log n_{\min}$")
+    ax1.semilogy(rho_vals, marginal_gate, color="#0B5394", linewidth=2.2, label=r"Theorem 3(3) marginal $p<1$ gate")
     ax1.scatter([0.80], [104.0], color="#991B1B", s=34, zorder=5)
+    ax1.scatter([0.80], [36.04], color="#B45309", marker="s", s=40, zorder=6,
+                label=r"Full non-deg. gate: poly ($\log n = 36.04$)")
+    ax1.scatter([0.80], [22.18], color="#15803D", marker="^", s=44, zorder=6,
+                label=r"Full non-deg. gate: greedy ($\log n = 22.18$)")
     ax1.scatter([0.80], [1625.0 / 4356.0], color="#0B5394", s=34, zorder=5)
-    ax1.annotate(r"Ref. [1]: $\log n > 104$", xy=(0.80, 104.0), xytext=(0.54, 155.0),
-                 arrowprops=dict(arrowstyle="->", color="#991B1B", lw=1.0), fontsize=8.3, color="#991B1B")
-    ax1.annotate(r"Thm. 3: $\log n > 0.373$ ($278.8\times$ smaller)", xy=(0.80, 1625.0 / 4356.0), xytext=(0.48, 2.2),
-                 arrowprops=dict(arrowstyle="->", color="#0B5394", lw=1.0), fontsize=8.3, color="#0B5394")
+    ax1.annotate(r"Ref. [1]: $\log n > 104$", xy=(0.80, 104.0), xytext=(0.50, 210.0),
+                 arrowprops=dict(arrowstyle="->", color="#991B1B", lw=1.0), fontsize=8.0, color="#991B1B")
+    ax1.annotate(r"Full gate ($2^{52}, 2^{32}$)", xy=(0.80, 29.0), xytext=(0.48, 8.0),
+                 arrowprops=dict(arrowstyle="->", color="#B45309", lw=1.0), fontsize=8.0, color="#78350F")
+    ax1.annotate(r"Marginal $p<1$: $0.373$ ($278.8\times$)", xy=(0.80, 1625.0 / 4356.0), xytext=(0.47, 1.3),
+                 arrowprops=dict(arrowstyle="->", color="#0B5394", lw=1.0), fontsize=8.0, color="#0B5394")
 
-    ax1.set_title(r"(a) Exponential Collapse of Finite Gate ($\mu=0.66, c=2.5$)")
+    ax1.set_title(r"(a) Collapse of Finite Gates ($\mu=0.66, c=2.5$)")
     ax1.set_xlabel(r"Observation Fidelity $\rho$")
     ax1.set_ylabel(r"Threshold $\log n$ (log scale)")
     ax1.set_xlim(0.45, 0.95)
-    ax1.set_ylim(0.15, 3000.0)
+    ax1.set_ylim(0.15, 4500.0)
     ax1.grid(True, which="both", linestyle=":", alpha=0.45)
-    ax1.legend(loc="upper right", frameon=True, framealpha=0.92)
+    ax1.legend(loc="upper right", fontsize=7.5, frameon=True, framealpha=0.92)
 
     # Panel (b): Reciprocity curve Gamma_pres = 1/R_*(alpha) + n=6 witness point + separation phase
     alphas = np.linspace(0.21, 0.85, 400)

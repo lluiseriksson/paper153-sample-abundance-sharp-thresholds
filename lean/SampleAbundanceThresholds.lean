@@ -762,12 +762,15 @@ theorem thm13_even_cover_parity_rank_obstruction :
 
 /-- `thm14`: Exact exponential collapse of the finite execution gate at benchmark
 `(k = 3, c = 5/2, mu = 33/50, rho = 4/5, eps = 3/100)` from `log n > 104` (Ref. [1] Prop. 37)
-down to `log n > 1625/4356` (in `(0.373, 0.374)`) with `n >= 16` pilot guard. -/
+down to marginal `p < 1` threshold `1625/4356` (in `(0.373, 0.374)`) and complete
+non-degenerate finite-sample execution gates at `n = 2^52` (polynomial pilot `h = 8192, eps_n = 1/32`)
+and `n = 2^32` (greedy pilot `eps_n = 1/64`), checking `h * eps^2 / 2 >= 4` and `4 < (2718/1000)^4 / 10`. -/
 theorem thm14_finite_gate_collapse_benchmark :
     (64 * (66 : Nat) ^ 4 < 5 * 125 ^ 4 ∧ 5 * 125 ^ 4 ≤ 65 * 66 ^ 4 ∧ 65 * 8 = 5 * 104) ∧
     (78 * 25 * 2500 * 2 * 4356 = 100 * 3 * 16 * 1089 * 5 * 1625 ∧
      4356 * 373 < 1625 * 1000 ∧ 1625 * 1000 < 4356 * 374 ∧
-     2 ^ 4 = 16 ∧ 111 / 16 = 6) := by
+     8192 = 4 * 2 * 32 * 32 ∧ 4 * 10 * 1000 ^ 4 < 2718 ^ 4 ∧
+     3 * 8192 * 8192 * 10 < 2 ^ 52) := by
   decide
 
 /-- `thm15`: Unknown-channel pilot cap safety: `16 * h <= m` implies `8 * (2 * k * h) <= k * m`. -/

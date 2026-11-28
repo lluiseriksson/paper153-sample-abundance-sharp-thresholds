@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "verification"))
 
 import verify_sample_abundance as vsa  # noqa: E402
 
-EXPECTED_MANIFEST_SHA256 = "178288dcc4e52d6d8e7da5d4215aa72fd039f11ece2b23354a0d63266951ada7"
+EXPECTED_MANIFEST_SHA256 = "3e93c08584c353b4265842f774064eed1937a471195d3615eeeb812cf87fa3fd"
 
 EXPECTED_CERTS = {
     "C01": "1be31d4e2fd58c5cc2e5e6f44f495b6ae42bd6236be58f3c9a7f66e12c2e5c71",
@@ -28,10 +28,10 @@ EXPECTED_CERTS = {
     "C06": "8fa40ee0cc561007c030d5147d49b84add41a2fb37cdf6bb1f4d82a3a45fdf16",
     "C07": "863c26f72ad6491bfc23ccf79ba806d9019ca7506918e9a370732123e08e81b0",
     "C08": "5d289493e2cf22541d0bd7af09f018534c7a75d8c7e9a3e760980bb6839e8907",
-    "C09": "12a869024b0fb06d8fa206096e7c52ac67c03f876e1d31e54bcbbfc16a05af59",
+    "C09": "d5fc751589fa0581832a14018a4e8c82a6926b49f4d815dc76d93d02ac0e2a02",
     "C10": "c0ba962dae88a3b5dd1d9cf75823408de0bd6f206811dc1a0a493c7ac5b63d5c",
     "C11": "15cc47e61e2e7b2d975e9a61f61b6d9a90c9e6e7028e2d3aed34b75399d10b28",
-    "C12": "e3f1cc406808c3d92f94a99dc5827bf51d8d483831c13c613eb733c3c907c395",
+    "C12": "e214f05a7ade6d788265cd0ca65d70f211550372a4b82bf664696821d4fda999",
     "C13": "4a88dcf10858541a2ba58a0eb8956165c4b36729936a6d13ab6172cdd3f3c79f",
     "C14": "8194b2809125599767c38214a8b6ca0caba6b1c13fdb0967a34051ab8f16e1bf",
     "C15": "9ec2ee2f8509f32a003433354786a1caac142eead273ee0c19575e4d039632d0",
@@ -281,19 +281,25 @@ def test_30_gate_collapse_benchmark_exact(full_run: dict[str, object]) -> None:
     c12 = full_run["certificates"][11]["payload"]
     assert c12["K_decl"] == 65
     assert c12["ref_log_n_gate"] == "104"
-    assert c12["sharp_log_n_gate"] == "1625/4356"
-    assert c12["gate_reduction_ratio"] == "34848/125"
-    assert c12["n_min_pilot"] == 16
-    assert c12["h_at_n16"] == 2
+    assert c12["marginal_log_n_gate"] == "1625/4356"
+    assert c12["marginal_reduction_ratio"] == "34848/125"
+    assert c12["poly_pilot_log2_n"] == 52
+    assert c12["poly_pilot_h"] == 8192
+    assert c12["poly_pilot_eps_n"] == "1/32"
+    assert c12["poly_pilot_hoef_exp"] == "4"
+    assert c12["greedy_pilot_log2_n"] == 32
+    assert c12["greedy_pilot_eps_n"] == "1/64"
+    assert c12["greedy_pilot_hoef_exp_gt_20"] is True
 
 
 def test_31_gate_collapse_negative_control_small_n() -> None:
-    # Below n = 16 (say n = 8), floor(8^(1/4)) = 1 < 2, failing h >= 2 guard
-    n = 8
-    root4 = 0
-    while (root4 + 1) ** 4 <= n:
-        root4 += 1
-    assert root4 < 2
+    # At n = 16 (log2_n = 4), eps_n = 2^{-floor(4/10)} = 1, forcing mu_lb <= 0 (degenerate!)
+    log2_n = 4
+    eps_n = Fraction(1, 1 << (log2_n // 10))
+    assert eps_n == 1
+    mu = Fraction(33, 50)
+    rho = Fraction(4, 5)
+    assert mu * (rho ** 3) - eps_n < 0
 
 
 # ---------------------------------------------------------------------------

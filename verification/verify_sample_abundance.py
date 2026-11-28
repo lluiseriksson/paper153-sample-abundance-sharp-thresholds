@@ -711,24 +711,23 @@ def cert_09_center_invariant_pilot_and_hoeffding() -> dict[str, object]:
                 assert (g * ts[0]) ** 2 == 1
                 algebra_checks += 1
 
-    # Finite Hoeffding exponents 2 * h * eps_n^2 at n = 16, 2^10, 2^20
+    # Finite Hoeffding exponents h * eps_n^2 / 2 for +/-1 variables (range 2)
+    # at n = 2^32 (greedy pilot) and n = 2^52, 2^60 (polynomial pilot)
     hoeffding_rows = []
-    for log2_n in (4, 10, 20):
+    for log2_n in (52, 60):
         n = 1 << log2_n
         # floor(n^(1/4)) exact integer fourth root
-        n_root4 = 0
-        while (n_root4 + 1) ** 4 <= n:
-            n_root4 += 1
-        # Suppose m >= ceil((5/2) * n * log n), using c=5/2 and log n > log2_n * 69/100
-        m_lb = (5 * n * log2_n * 69) // 200
+        n_root4 = 1 << (log2_n // 4)
+        # m >= ceil((5/2) * n * log n), using log 2 > 693/1000
+        m_lb = (5 * n * log2_n * 693) // 2000
         h = min(n_root4, m_lb // 16)
         eps_n = Fraction(1, 1 << (log2_n // 10))
-        exponent = 2 * h * (eps_n ** 2)
-        assert h >= 2
-        assert exponent > 0
+        exponent = (h * (eps_n ** 2)) / 2
+        assert h == n_root4
+        assert exponent >= 4
         hoeffding_rows.append({
             "log2_n": log2_n,
-            "n": n,
+            "n_power2": f"2^{log2_n}",
             "h": h,
             "eps_n": fstr(eps_n),
             "hoeffding_exponent": fstr(exponent),
@@ -833,7 +832,9 @@ def cert_11_order_k_rank_checked_coupling() -> dict[str, object]:
 
 
 def cert_12_exponential_gate_collapse_benchmark() -> dict[str, object]:
-    """C12: Theorem 3(3) exponential collapse of finite execution gate vs Ref. [1] Prop. 37."""
+    """C12: Theorem 3(3) marginal query-reduction gate and complete non-degenerate
+    finite-sample execution gate vs Ref. [1] Prop. 37 under L = (mu^2 * d)^{1/(k-2)}.
+    """
     k = 3
     c = Fraction(5, 2)
     mu = Fraction(33, 50)
@@ -841,8 +842,7 @@ def cert_12_exponential_gate_collapse_benchmark() -> dict[str, object]:
     eps = Fraction(3, 100)
     b3 = Fraction(3, 4)
 
-    # Ref. [1] Prop. 37: K_decl = ceil(5 / (mu * rho)^4), log n > K_decl / (c/4) = 4*K_decl / c
-    # (Checking exact benchmark values: (66/125)^4, K_decl = 65, threshold = 65 / (5/8) = 104)
+    # Ref. [1] Prop. 37: K_decl = ceil(5 / (mu * rho)^4), log n > K_decl / (c/4) = 104
     prod_bias = mu * rho
     assert prod_bias == Fraction(66, 125)
     raw_k = Fraction(5) / (prod_bias ** 4)
@@ -851,38 +851,86 @@ def cert_12_exponential_gate_collapse_benchmark() -> dict[str, object]:
     ref_log_n_gate = Fraction(k_decl) / (c / 4)
     assert ref_log_n_gate == Fraction(104)
 
-    # Theorem 3 finite gate: log n > (B_3 + eps) / (3 * rho^2 * mu^2 * c) AND n >= 16
-    sharp_log_n_gate = (b3 + eps) / (3 * (rho ** 2) * (mu ** 2) * c)
-    assert sharp_log_n_gate == Fraction(1625, 4356)
-    assert Fraction(373, 1000) < sharp_log_n_gate < Fraction(374, 1000)
+    # (i) Marginal query-reduction threshold p < 1: log n > (B_3 + eps) / (3 * rho^2 * mu^2 * c)
+    marginal_log_n_gate = (b3 + eps) / (3 * (rho ** 2) * (mu ** 2) * c)
+    assert marginal_log_n_gate == Fraction(1625, 4356)
+    assert Fraction(373, 1000) < marginal_log_n_gate < Fraction(374, 1000)
+    marginal_ratio = ref_log_n_gate / marginal_log_n_gate
+    assert marginal_ratio == Fraction(34848, 125)
 
-    # Pilot guard check at n = 16 with log(16) > 277/100 (since e^2 < 8 < 16 => log(16) > 2 > 1625/4356)
-    # Wait: even more tightly, e < 19/7 => (19/7)^2 = 361/49 < 8 < 16 => log(16) > 2 > 1625/4356!
-    n_min = 16
-    # m = ceil(c * n * log(n+2)): for n=16, log(18) > 2.77 (in fact (19/7)^(27/10)? Wait (19/7)^2 = 361/49 < 8 < 18, and (19/7)^(2.5) < 18? Better: check 2^4 = 16, e^2 < (19/7)^2 = 361/49 < 16 => log 16 > 2! Wait for m >= 111: (19/7)^(111/40) = ... let's use exact log(18) > 111/40? Wait (2.7183)^2.775 < 18!)
-    # Check exact inequality (271828182846/10^11)^111 < 18^40!
-    e_ub = Fraction(271828182846, 100000000000)
-    assert (e_ub ** 111) < (Fraction(18) ** 40)
-    # Therefore log(18) > 111/40, so m = ceil((5/2) * 16 * log(18)) >= ceil(40 * 111/40) = 111!
-    m_min = 111
-    h_at_16 = min(2, m_min // 16)
-    assert h_at_16 == 2
+    # Exact rational lower bracket for ln(2) = 2 * sum_{j>=0} (1/(2j+1)) * (1/3)^{2j+1}
+    ln2_lo = Fraction(0)
+    for j in range(15):
+        ln2_lo += Fraction(1, (2 * j + 1) * (3 ** (2 * j + 1)))
+    ln2_lo *= 2
+    assert Fraction(693147, 1000000) < ln2_lo < Fraction(693148, 1000000)
 
-    ratio = ref_log_n_gate / sharp_log_n_gate
-    assert ratio == Fraction(453024, 1625)
+    # Sharp finite-degree converse coefficient at (33/50, 4/5)
+    c1 = 1 + (1 - rho * rho) * (1 - mu * mu)
+    c2 = 1 + (1 - mu * mu) ** 2
+    c_sharp = c1 * b3 * Fraction(1, 4) + c2 * Fraction(3, 2) * Fraction(1, 16)
+    e_lb = Fraction(2718, 1000)
+
+    # (ii-a) Complete non-degenerate gate for polynomial pilot (n = 2^52):
+    # h = 2^13 = 8192, eps_n = 1/32
+    n_poly = 1 << 52
+    h_poly = 1 << 13
+    eps_poly = Fraction(1, 32)
+    assert eps_poly < rho / 4
+    mu_lb_poly = (mu * (rho ** 3) - eps_poly) / ((rho * rho + eps_poly) * (rho + eps_poly))
+    assert mu_lb_poly > 0
+    hoef_exp_poly = (h_poly * (eps_poly ** 2)) / 2
+    assert hoef_exp_poly == Fraction(4)
+    hoef_ub_poly = Fraction(4) / (e_lb ** 4)
+    assert hoef_ub_poly < Fraction(1, 10)
+    disj_ub_poly = Fraction(3 * (h_poly ** 2), n_poly)
+    assert disj_ub_poly < Fraction(1, 10)
+    ln_n_poly_lo = 52 * ln2_lo
+    l_poly_lo = (mu ** 2) * c * ln_n_poly_lo
+    h_sharp_poly_ub = b3 + c_sharp / l_poly_lo
+    assert h_sharp_poly_ub < b3 + eps
+    p_poly_ub = (b3 + eps) / (3 * (rho ** 2) * l_poly_lo)
+    assert p_poly_ub < Fraction(1, 50)
+
+    # (ii-b) Complete non-degenerate gate for greedy vertex-disjoint pilot (n = 2^32):
+    # h_gr = floor(n / (16 * k * ceil(ln n)^2)), eps_n = 1/64
+    n_gr = 1 << 32
+    ln_n_gr_lo = 32 * ln2_lo
+    ln_n_gr_ceil = 23  # 32 * ln 2 ~ 22.18 < 23
+    assert ln_n_gr_lo < ln_n_gr_ceil
+    h_gr = n_gr // (16 * k * (ln_n_gr_ceil ** 2))
+    eps_gr = Fraction(1, 64)
+    assert eps_gr < rho / 4
+    mu_lb_gr = (mu * (rho ** 3) - eps_gr) / ((rho * rho + eps_gr) * (rho + eps_gr))
+    assert mu_lb_gr > 0
+    hoef_exp_gr = (h_gr * (eps_gr ** 2)) / 2
+    assert hoef_exp_gr > 20
+    hoef_ub_gr = Fraction(4) / (e_lb ** 20)
+    assert hoef_ub_gr < Fraction(1, 10 ** 7)
+    l_gr_lo = (mu ** 2) * c * ln_n_gr_lo
+    h_sharp_gr_ub = b3 + c_sharp / l_gr_lo
+    assert h_sharp_gr_ub < b3 + eps
+    p_gr_ub = (b3 + eps) / (3 * (rho ** 2) * l_gr_lo)
+    assert p_gr_ub < Fraction(1, 50)
 
     return canonical_cert(
         "C12",
-        "Theorem 3(3) exponential collapse of finite execution gate at benchmark",
+        "Theorem 3(3) marginal and complete non-degenerate finite execution gates",
         {
             "mu_rho": fstr(prod_bias),
             "K_decl": k_decl,
             "ref_log_n_gate": fstr(ref_log_n_gate),
-            "sharp_log_n_gate": fstr(sharp_log_n_gate),
-            "gate_reduction_ratio": fstr(ratio),
-            "n_min_pilot": n_min,
-            "m_min_at_n16": m_min,
-            "h_at_n16": h_at_16,
+            "marginal_log_n_gate": fstr(marginal_log_n_gate),
+            "marginal_reduction_ratio": fstr(marginal_ratio),
+            "poly_pilot_log2_n": 52,
+            "poly_pilot_h": h_poly,
+            "poly_pilot_eps_n": fstr(eps_poly),
+            "poly_pilot_hoef_exp": fstr(hoef_exp_poly),
+            "poly_pilot_disj_ub": fstr(disj_ub_poly),
+            "greedy_pilot_log2_n": 32,
+            "greedy_pilot_h": h_gr,
+            "greedy_pilot_eps_n": fstr(eps_gr),
+            "greedy_pilot_hoef_exp_gt_20": True,
         },
     )
 
